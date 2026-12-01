@@ -56,6 +56,8 @@ CameraProjectionPointsEffector<DataTypes>::CameraProjectionPointsEffector(Mechan
                     "Desired 3D positions or target for the effector."))
     , d_pointCenter(initData(&d_pointCenter, "pointCenter",
                     "Target point center detected in image [cx, cy, a, b, angle]."))
+    , d_showArrowEffect(initData(&d_showArrowEffect, true, "showArrowEffect",
+                    "Show the arrow effect in the scene."))
     // , d_cameraPosition(initData(&d_cameraPosition, sofa::type::Vec3d(0.0, 0.0, -13.2), "cameraPosition",
     //                 "Position of the camera in world coordinates [x, y, z]."))
     // , d_cameraOrientation(initData(&d_cameraOrientation, sofa::type::Vec3d(0.0, 0.0, 0.0), "cameraOrientation",
@@ -79,7 +81,7 @@ void CameraProjectionPointsEffector<DataTypes>::init()
 
     if(!d_effectorGoal.isSet())
     {
-        msg_warning(this) << "TargetPosition not defined. Default value assigned (" << Coord() << ").";
+        // msg_warning(this) << "TargetPosition not defined. Default value assigned (" << Coord() << ").";
         setTargetDefaultValue();
     }
 
@@ -297,6 +299,49 @@ void CameraProjectionPointsEffector<DataTypes>::getConstraintViolation(const sof
         // index++;
     }
 }
+
+
+template<class DataTypes>
+void CameraProjectionPointsEffector<DataTypes>::draw(const sofa::core::visual::VisualParams* vparams)
+{
+    if (d_componentState.getValue() != ComponentState::Valid)
+        return;
+
+    if (!vparams->displayFlags().getShowInteractionForceFields())
+        return;
+
+    if (!this->d_showArrowEffect.getValue())
+        return;
+
+    ReadAccessor<sofa::Data<VecCoord>> positions = this->m_state->readPositions();
+    ReadAccessor<sofa::Data<sofa::type::vector<sofa::Index>>> indices = this->d_indices;
+
+    if (indices.empty() || positions.empty()) 
+        return;
+
+    // Obtener la posición 3D real del nodo
+    const auto& coord = positions[indices[0]];
+    double x_pos = coord[0];
+    double y_pos = coord[1];
+    double z_pos = coord[2];
+
+    const sofa::type::Vec3d cameraPosition = this->d_cameraPosition.getValue(); 
+
+    // Puntos de la línea: desde la cámara hasta el nodo 3D
+    sofa::type::vector<sofa::type::Vec3d> linePoints;
+    linePoints.push_back(cameraPosition);     
+    linePoints.push_back(sofa::type::Vec3d(x_pos, y_pos, z_pos));   
+
+    // Dibujar la línea en VERDE
+    vparams->drawTool()->drawLines(linePoints, 4.0f, sofa::type::RGBAColor::green());
+
+    // Dibujar el punto en el nodo
+    sofa::type::vector<sofa::type::Vec3d> points;
+    points.push_back(sofa::type::Vec3d(x_pos, y_pos, z_pos));
+    vparams->drawTool()->drawPoints(points, 8.0f, sofa::type::RGBAColor::green());
+}
+
+
 
 } 
 

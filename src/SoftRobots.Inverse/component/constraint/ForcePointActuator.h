@@ -106,6 +106,7 @@ protected:
     sofa::Data<Real>                             d_displacement;
     sofa::Data<Deriv>                            d_direction;
     sofa::Data<Real>                             d_epsilon;
+    // sofa::Data<sofa::type::vector<Real>>         d_weights;
 
     sofa::Data<bool>                             d_showForce;
     sofa::Data<Real>                             d_visuScale;

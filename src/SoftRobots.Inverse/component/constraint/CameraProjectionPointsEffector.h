@@ -66,6 +66,9 @@ public:
     void getConstraintViolation(const sofa::core::ConstraintParams* cParams ,
                                 sofa::linearalgebra::BaseVector *resV,
                                 const sofa::linearalgebra::BaseVector *Jdx) override;
+                                
+    void draw(const sofa::core::visual::VisualParams* vparams) override;  // for visualization of arrow
+    
     ///////////////////////////////////////////////////////////////
 
     sofa::Data<VecCoord>                                d_effectorGoal;
@@ -73,6 +76,7 @@ public:
     // sofa::Data<sofa::type::Vec3d>                       d_cameraPosition;
     // sofa::Data<sofa::type::Vec3d>                       d_cameraOrientation;
     sofa::Data<sofa::type::Vec2d>                       d_currentProjection;
+    sofa::Data<bool>                                     d_showArrowEffect;
 
 
     void setTargetDefaultValue();
